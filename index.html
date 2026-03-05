@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ne" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepal Election Poll 2024 - Who Will Win the Most Seats?</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="icon" href="images/image.png">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        nepal: {
+                            red: '#DC143C',
+                            blue: '#003893',
+                            sun: '#DD0000',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .dark .glass {
+            background: rgba(17, 24, 39, 0.7);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #DC143C 0%, #003893 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Party Card Hover Effect */
+        .party-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .party-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Progress Bar Animation */
+        .progress-bar {
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Nepali Flag Animation */
+        .flag-wave {
+            animation: wave 3s ease-in-out infinite;
+        }
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(2deg); }
+            75% { transform: rotate(-2deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300 font-sans">
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass border-b border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="flag-wave text-2xl">नेपा </div>
+                    <span class="font-bold text-xl tracking-tight text-gray-900 dark:text-white">
+                        <span class="text-nepal-red">चुनाव</span>२०८२ 
+                    </span>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Live Indicator -->
+                    <div class="hidden sm:flex items-center space-x-2 px-3 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-sm font-medium">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                        </span>
+                        <span>लाइभ</span>
+                    </div>
+                    
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors">
+                        <i class="fas fa-moon dark:hidden text-gray-600"></i>
+                        <i class="fas fa-sun hidden dark:block text-yellow-400"></i>
+                    </button>
+                    
+                    <!-- Admin Link -->
+                    <button onclick="showAdminLogin()" class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                        <i class="fas fa-lock mr-1"></i> व्यवस्थापक
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        
+        <!-- Hero Section -->
+        <div class="text-center mb-12 animate-slide-up">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-4">
+                <span class="gradient-text">सबैभन्दा धेरै सिट कसले जित्ला ? </span>
+            </h1>
+            <p class="text-xl sm:text-2xl text-gray-700 dark:text-gray-300 font-medium mb-2">
+                तपाईंको विचारमा सबैभन्दा धेरै सिट कुन पार्टीले जित्छ?
+            </p>
+            <p class="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
+                आफ्नो मतदान गर्नुहोस् र वास्तविक-समय परिणामहरू हेर्नुहोस्। नेपालको भविष्यलाई आकार दिन तपाईंको आवाजको महत्व छ। .
+            </p>
+            
+            <!-- Total Votes Counter -->
+            <div class="mt-6 inline-flex items-center space-x-2 px-6 py-3 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                <i class="fas fa-users text-primary-500 text-xl"></i>
+                <div class="text-left">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">जम्मा मतदान</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white" id="totalVotes">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voting Section -->
+        <div id="votingSection" class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+                    <i class="fas fa-vote-yea mr-2 text-primary-500"></i>
+                    आफ्नो मत कास्ट गर्नुहोस्
+                </h2>
+                <span class="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full">
+                    एउटा पार्टी छान्नुहोस्
+                </span>
+            </div>
+            
+            <!-- Party Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="partyGrid">
+                <!-- Cards will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            
+            <!-- Live Results -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+                            <i class="fas fa-chart-bar mr-2 text-green-500"></i>
+                            प्रत्यक्ष परिणामहरू
+                        </h2>
+                        <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+                            <div class="spinner" id="resultsLoader" style="display: none;"></div>
+                            <span id="lastUpdated">भर्खरै अपडेट गरियो</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bars Container -->
+                    <div id="resultsContainer" class="space-y-4">
+                        <!-- Results will be generated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">वितरण</h3>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">भोट तुलना</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Share Card -->
+                <div class="bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl shadow-xl p-6 text-white">
+                    <h3 class="text-xl font-bold mb-2">आफ्नो आवाज साझा गर्नुहोस्</h3>
+                    <p class="text-primary-100 mb-4 text-sm">यो महत्त्वपूर्ण सर्वेक्षणमा भाग लिन साथीहरूलाई आमन्त्रित गर्नुहोस्.</p>
+                    <button onclick="shareOnFacebook()" class="w-full bg-white text-primary-600 font-semibold py-3 px-4 rounded-xl hover:bg-gray-100 transition-colors flex items-center justify-center space-x-2">
+                        <i class="fab fa-facebook-f text-lg"></i>
+                        <span>फेसबुकमा सेयर गर्नुहोस्</span>
+                    </button>
+                    <button onclick="copyLink()" class="w-full mt-3 bg-primary-600/50 text-white font-semibold py-3 px-4 rounded-xl hover:bg-primary-600/70 transition-colors flex items-center justify-center space-x-2 border border-primary-400">
+                        <i class="fas fa-link"></i>
+                        <span>लिङ्क प्रतिलिपि गर्नुहोस्</span>
+                    </button>
+                </div>
+
+                <!-- Info Card -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">मतदान जानकारी</h3>
+                    <ul class="space-y-3 text-sm text-gray-600 dark:text-gray-300">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span>प्रति यन्त्र एक भोट</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-shield-alt text-blue-500 mt-1 mr-2"></i>
+                            <span>सुरक्षित र गुमनाम</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-sync text-purple-500 mt-1 mr-2"></i>
+                            <span>प्रत्यक्ष अपडेटहरू</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-clock text-orange-500 mt-1 mr-2"></i>
+                            <span>मतदान समाप्ति: डिसेम्बर 7, 2024</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Leading Party -->
+                <div id="leadingParty" class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">वर्तमान नेताr</h3>
+                    <div class="text-center">
+                        <div class="text-4xl mb-2" id="leaderIcon">🏆</div>
+                        <h4 class="text-xl font-bold text-gray-900 dark:text-white" id="leaderName">-</h4>
+                        <p class="text-3xl font-bold text-green-500 mt-2" id="leaderPercent">0%</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">कुल भोट</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                    <span class="text-2xl">🇳🇵</span>
+                    <span class="text-gray-600 dark:text-gray-400">नेपाल निर्वाचन पोल 2024</span>
+                </div>
+                <div class="flex space-x-6 text-sm text-gray-500 dark:text-gray-400">
+                    <a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">गोपनीयता नीति</a>
+                    <a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">सेवाका सर्तहरू</a>
+                    <a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">सम्पर्क गर्नुहोस्</a>
+                </div>
+            </div>
+            <div class="mt-4 text-center text-xs text-gray-400 dark:text-gray-600">
+                यो शैक्षिक उद्देश्यका लागि अनौपचारिक सर्वेक्षण हो। निर्वाचन आयोग नेपालसँग सम्बद्ध छैन।
+            </div>
+        </div>
+    </footer>
+
+    <!-- Admin Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden animate-slide-up">
+            <!-- Admin Login -->
+            <div id="adminLogin" class="p-8">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 mb-4">
+                        <i class="fas fa-lock text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">प्रशासक लगइन</h2>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">क्रेडेन्शियल दर्ता गर्नुहोस् ड्यासबोर्डमा पहुँच गर्न</p>
+                </div>
+                
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4 max-w-md mx-auto">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">प्रयोगकर्ता नाम</label>
+                        <input type="text" id="adminUser" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="admin" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">पासवर्ड</label>
+                        <input type="password" id="adminPass" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="••••••" required>
+                    </div>
+                    <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Login
+                    </button>
+                </form>
+                
+                <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="adminDashboard" class="hidden">
+                <div class="bg-primary-600 text-white p-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold">व्यवस्थापक ड्यासबोर्ड</h2>
+                        <p class="text-primary-100 text-sm">वास्तविक-समय चुनाव विश्लेषणs</p>
+                    </div>
+                    <button onclick="closeAdminModal()" class="text-white/80 hover:text-white">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div class="p-6 overflow-y-auto max-h-[70vh]">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-200 dark:border-blue-800">
+                            <p class="text-sm text-blue-600 dark:text-blue-400 font-medium">कुल भोट</p>
+                            <p class="text-3xl font-bold text-blue-900 dark:text-blue-100" id="adminTotalVotes">0</p>
+                        </div>
+                        <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-xl border border-green-200 dark:border-green-800">
+                            <p class="text-sm text-green-600 dark:text-green-400 font-medium">लीडिंग पार्टी</p>
+                            <p class="text-lg font-bold text-green-900 dark:text-green-100 truncate" id="adminLeader">-</p>
+                        </div>
+                        <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl border border-purple-200 dark:border-purple-800">
+                            <p class="text-sm text-purple-600 dark:text-purple-400 font-medium">सहभागिता दर</p>
+                            <p class="text-3xl font-bold text-purple-900 dark:text-purple-100">सक्रिय</p>
+                        </div>
+                    </div>
+
+                    <!-- Admin Charts -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl">
+                            <canvas id="adminPieChart"></canvas>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl">
+                            <canvas id="adminBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Table -->
+                    <div class="bg-white dark:bg-gray-700 rounded-xl border border-gray-200 dark:border-gray-600 overflow-hidden mb-6">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 dark:bg-gray-600">
+                                <tr>
+                                    <th class="px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200">पार्टी</th>
+                                    <th class="px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200 text-right">भोटहरू</th>
+                                    <th class="px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200 text-right">प्रतिशत</th>
+                                    <th class="px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200 text-center">प्रवृत्ति</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody" class="divide-y divide-gray-200 dark:divide-gray-600">
+                                <!-- Table rows generated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="exportToCSV()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2">
+                            <i class="fas fa-download"></i>
+                            <span>CSV निर्यात गर्नुहोस्</span>
+                        </button>
+                        <button onclick="resetPoll()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2">
+                            <i class="fas fa-trash-alt"></i>
+                            <span>सबै डेटा रिसेट गर्नुहोस्</span>
+                        </button>
+                        <button onclick="logoutAdmin()" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-gray-700 dark:text-gray-300">
+                            लगआउट
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-6 py-3 rounded-lg shadow-2xl flex items-center space-x-3">
+            <i class="fas fa-check-circle text-green-400 dark:text-green-600"></i>
+            <span id="toastMessage" class="font-medium">सूचना</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA & CONFIGURATION
+        // ==========================================
+        
+        const parties = [
+            {
+                id: 'uml',
+                name: 'नेकपा एमाले',
+                subName: 'CPN UML',
+                color: '#DC143C',
+                logo: '☀️',
+                description: 'Communist Party of Nepal (Unified Marxist–Leninist)'
+            },
+            {
+                id: 'maoist',
+                name: 'नेपाल कम्युनिस्ट पार्टी',
+                subName: 'Maoist Centre',
+                color: '#8B0000',
+                logo: '⭐',
+                description: 'Communist Party of Nepal (Maoist Centre)'
+            },
+            {
+                id: 'rsp',
+                name: 'राष्ट्रिय स्वतन्त्र पार्टी',
+                subName: 'RSP',
+                color: '#FFD700',
+                logo: '🔔',
+                description: 'Rastriya Swatantra Party'
+            },
+            {
+                id: 'congress',
+                name: 'नेपाली काङ्ग्रेस',
+                subName: 'Nepali Congress',
+                color: '#006400',
+                logo: '🌳',
+                description: 'Nepali Congress'
+            },
+            {
+                id: 'rpp',
+                name: 'राष्ट्रिय प्रजातन्त्र पार्टी',
+                subName: 'RPP',
+                color: '#FF8C00',
+                logo: '👑',
+                description: 'Rastriya Prajatantra Party'
+            }
+        ];
+
+        // Sample initial data
+        let votes = {
+            uml: 1245,
+            maoist: 892,
+            rsp: 2156,
+            congress: 1567,
+            rpp: 434
+        };
+
+        // Admin credentials (in production, use proper backend authentication)
+        const ADMIN_CREDENTIALS = {
+            username: 'admin',
+            password: 'nepal2024'
+        };
+
+        // Chart instances
+        let pieChartInstance = null;
+        let barChartInstance = null;
+        let adminPieChartInstance = null;
+        let adminBarChartInstance = null;
+
+        // Polling interval
+        let updateInterval = null;
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+            renderPartyCards();
+            initializeCharts();
+            updateResults();
+            startLiveUpdates();
+            checkPreviousVote();
+        });
+
+        // ==========================================
+        // THEME MANAGEMENT
+        // ==========================================
+
+        function initializeTheme() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+            updateChartsTheme();
+        }
+
+        // ==========================================
+        // VOTING SYSTEM
+        // ==========================================
+
+        function renderPartyCards() {
+            const grid = document.getElementById('partyGrid');
+            grid.innerHTML = parties.map(party => `
+                <div class="party-card bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden group cursor-pointer" 
+                     onclick="submitVote('${party.id}')" id="card-${party.id}">
+                    
+                    <div class="h-2" style="background-color: ${party.color}"></div>
+                    
+                    <div class="p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="text-4xl transform group-hover:scale-110 transition-transform">${party.logo}</div>
+                            <div class="opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i class="fas fa-check-circle text-2xl text-green-500"></i>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">${party.name}</h3>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">${party.subName}</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500">${party.description}</p>
+                        
+                        <button class="vote-btn mt-4 w-full py-2 px-4 rounded-lg font-semibold text-sm transition-all duration-300 
+                                     bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 
+                                     hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400
+                                     border-2 border-transparent hover:border-primary-500"
+                                id="btn-${party.id}">
+                            Vote Now
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function checkPreviousVote() {
+            const hasVoted = localStorage.getItem('nepalPollVoted');
+            const votedParty = localStorage.getItem('nepalPollVotedParty');
+            
+            if (hasVoted) {
+                disableVoting(votedParty);
+            }
+        }
+
+        function submitVote(partyId) {
+            // Check if already voted
+            if (localStorage.getItem('nepalPollVoted')) {
+                showToast('You have already voted!', 'error');
+                return;
+            }
+
+            // Simulate network request
+            const btn = document.getElementById(`btn-${partyId}`);
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner mx-auto"></div>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                // Update votes
+                votes[partyId]++;
+                
+                // Save to localStorage
+                localStorage.setItem('nepalPollVoted', 'true');
+                localStorage.setItem('nepalPollVotedParty', partyId);
+                localStorage.setItem('nepalPollTimestamp', new Date().toISOString());
+                
+                // Update UI
+                disableVoting(partyId);
+                updateResults();
+                showToast('Your vote has been submitted successfully!', 'success');
+                
+                // Simulate live update broadcast
+                simulateLiveUpdate();
+            }, 800);
+        }
+
+        function disableVoting(votedParty) {
+            parties.forEach(party => {
+                const card = document.getElementById(`card-${party.id}`);
+                const btn = document.getElementById(`btn-${party.id}`);
+                
+                if (party.id === votedParty) {
+                    btn.innerHTML = '<i class="fas fa-check mr-2"></i> Voted';
+                    btn.className = 'mt-4 w-full py-2 px-4 rounded-lg font-semibold text-sm bg-green-500 text-white cursor-default';
+                    card.classList.add('ring-2', 'ring-green-500', 'dark:ring-green-400');
+                } else {
+                    btn.innerHTML = 'Already Voted';
+                    btn.className = 'mt-4 w-full py-2 px-4 rounded-lg font-semibold text-sm bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed';
+                    card.classList.add('opacity-60');
+                    card.onclick = null;
+                    card.style.cursor = 'not-allowed';
+                }
+            });
+            
+            // Hide voting section header
+            document.querySelector('#votingSection h2').innerHTML = 
+                '<i class="fas fa-check-circle mr-2 text-green-500"></i> Thank You for Voting';
+        }
+
+        // ==========================================
+        // RESULTS & CHARTS
+        // ==========================================
+
+        function getTotalVotes() {
+            return Object.values(votes).reduce((a, b) => a + b, 0);
+        }
+
+        function getPercentages() {
+            const total = getTotalVotes();
+            return parties.map(party => ({
+                ...party,
+                votes: votes[party.id],
+                percent: total > 0 ? ((votes[party.id] / total) * 100).toFixed(1) : 0
+            })).sort((a, b) => b.votes - a.votes);
+        }
+
+        function updateResults() {
+            const total = getTotalVotes();
+            const sorted = getPercentages();
+            
+            // Update total counter with animation
+            animateValue('totalVotes', parseInt(document.getElementById('totalVotes').innerText), total, 1000);
+            
+            // Update progress bars
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = sorted.map((party, index) => `
+                <div class="relative">
+                    <div class="flex justify-between items-center mb-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-lg">${party.logo}</span>
+                            <span class="font-semibold text-gray-900 dark:text-white">${party.name}</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">(${party.subName})</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold text-gray-900 dark:text-white">${party.percent}%</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-400 ml-1">(${party.votes.toLocaleString()} votes)</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
+                        <div class="progress-bar h-full rounded-full relative" 
+                             style="width: ${party.percent}%; background-color: ${party.color}">
+                            <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                        </div>
+                    </div>
+                    ${index === 0 ? '<div class="absolute -top-1 -right-1 text-yellow-500 text-xs"><i class="fas fa-crown"></i> Leading</div>' : ''}
+                </div>
+            `).join('');
+            
+            // Update leading party card
+            if (sorted.length > 0) {
+                const leader = sorted[0];
+                document.getElementById('leadingParty').classList.remove('hidden');
+                document.getElementById('leaderName').innerText = leader.name;
+                document.getElementById('leaderPercent').innerText = leader.percent + '%';
+                document.getElementById('leaderIcon').innerText = leader.logo;
+            }
+            
+            // Update charts
+            updateCharts();
+            
+            // Update timestamp
+            document.getElementById('lastUpdated').innerText = 'Updated just now';
+        }
+
+        function initializeCharts() {
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            
+            const chartData = getChartData();
+            
+            pieChartInstance = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: document.documentElement.classList.contains('dark') ? '#fff' : '#374151',
+                                font: { size: 11 }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+            
+            barChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#6B7280'
+                            },
+                            grid: {
+                                color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#6B7280'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function getChartData() {
+            const sorted = getPercentages();
+            return {
+                labels: sorted.map(p => p.subName),
+                datasets: [{
+                    data: sorted.map(p => p.votes),
+                    backgroundColor: sorted.map(p => p.color),
+                    borderWidth: 2,
+                    borderColor: document.documentElement.classList.contains('dark') ? '#1F2937' : '#fff'
+                }]
+            };
+        }
+
+        function updateCharts() {
+            const newData = getChartData();
+            
+            [pieChartInstance, barChartInstance].forEach(chart => {
+                if (chart) {
+                    chart.data = newData;
+                    chart.update('active');
+                }
+            });
+        }
+
+        function updateChartsTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#fff' : '#374151';
+            const gridColor = isDark ? '#374151' : '#E5E7EB';
+            
+            [pieChartInstance, barChartInstance].forEach(chart => {
+                if (chart) {
+                    if (chart.options.plugins.legend) {
+                        chart.options.plugins.legend.labels.color = textColor;
+                    }
+                    if (chart.options.scales) {
+                        if (chart.options.scales.x) {
+                            chart.options.scales.x.ticks.color = isDark ? '#9CA3AF' : '#6B7280';
+                        }
+                        if (chart.options.scales.y) {
+                            chart.options.scales.y.ticks.color = isDark ? '#9CA3AF' : '#6B7280';
+                            chart.options.scales.y.grid.color = gridColor;
+                        }
+                    }
+                    chart.data.datasets[0].borderColor = isDark ? '#1F2937' : '#fff';
+                    chart.update();
+                }
+            });
+        }
+
+        // ==========================================
+        // LIVE UPDATES SIMULATION
+        // ==========================================
+
+        function startLiveUpdates() {
+            // Simulate incoming votes from other users
+            updateInterval = setInterval(() => {
+                if (Math.random() > 0.7) { // 30% chance to get new vote
+                    simulateIncomingVote();
+                }
+            }, 5000);
+        }
+
+        function simulateIncomingVote() {
+            const randomParty = parties[Math.floor(Math.random() * parties.length)];
+            votes[randomParty.id] += Math.floor(Math.random() * 3) + 1;
+            
+            // Show loader briefly
+            const loader = document.getElementById('resultsLoader');
+            loader.style.display = 'block';
+            
+            setTimeout(() => {
+                updateResults();
+                loader.style.display = 'none';
+            }, 500);
+        }
+
+        function simulateLiveUpdate() {
+            // Immediate update after user votes
+            updateResults();
+        }
+
+        // ==========================================
+        // ADMIN DASHBOARD
+        // ==========================================
+
+        function showAdminLogin() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            document.getElementById('adminLogin').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+            
+            if (user === ADMIN_CREDENTIALS.username && pass === ADMIN_CREDENTIALS.password) {
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                initializeAdminCharts();
+                updateAdminTable();
+                showToast('Welcome to Admin Dashboard', 'success');
+            } else {
+                showToast('Invalid credentials!', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            closeAdminModal();
+            showToast('Logged out successfully', 'success');
+        }
+
+        function initializeAdminCharts() {
+            const ctxPie = document.getElementById('adminPieChart').getContext('2d');
+            const ctxBar = document.getElementById('adminBarChart').getContext('2d');
+            
+            const chartData = getChartData();
+            
+            if (adminPieChartInstance) adminPieChartInstance.destroy();
+            if (adminBarChartInstance) adminBarChartInstance.destroy();
+            
+            adminPieChartInstance = new Chart(ctxPie, {
+                type: 'pie',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Vote Distribution'
+                        }
+                    }
+                }
+            });
+            
+            adminBarChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Votes by Party'
+                        },
+                        legend: { display: false }
+                    }
+                }
+            });
+            
+            updateAdminStats();
+        }
+
+        function updateAdminStats() {
+            const total = getTotalVotes();
+            const sorted = getPercentages();
+            
+            document.getElementById('adminTotalVotes').innerText = total.toLocaleString();
+            document.getElementById('adminLeader').innerText = sorted[0]?.name || '-';
+            
+            updateAdminTable();
+            
+            // Update charts if they exist
+            if (adminPieChartInstance && adminBarChartInstance) {
+                const newData = getChartData();
+                adminPieChartInstance.data = newData;
+                adminBarChartInstance.data = newData;
+                adminPieChartInstance.update();
+                adminBarChartInstance.update();
+            }
+        }
+
+        function updateAdminTable() {
+            const sorted = getPercentages();
+            const tbody = document.getElementById('adminTableBody');
+            
+            tbody.innerHTML = sorted.map((party, index) => `
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-600/50 transition-colors">
+                    <td class="px-4 py-3">
+                        <div class="flex items-center space-x-2">
+                            <span>${party.logo}</span>
+                            <span class="font-medium text-gray-900 dark:text-white">${party.name}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono text-gray-900 dark:text-white">${party.votes.toLocaleString()}</td>
+                    <td class="px-4 py-3 text-right">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium" 
+                              style="background-color: ${party.color}20; color: ${party.color}">
+                            ${party.percent}%
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        ${index === 0 ? '<i class="fas fa-arrow-up text-green-500"></i>' : 
+                          index === sorted.length - 1 ? '<i class="fas fa-arrow-down text-red-500"></i>' : 
+                          '<i class="fas fa-minus text-gray-400"></i>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function exportToCSV() {
+            const sorted = getPercentages();
+            const total = getTotalVotes();
+            
+            let csv = 'Party,Sub Name,Votes,Percentage\n';
+            sorted.forEach(p => {
+                csv += `"${p.name}","${p.subName}",${p.votes},${p.percent}%\n`;
+            });
+            csv += `\nTotal Votes,${total}\n`;
+            csv += `Generated,${new Date().toLocaleString()}\n`;
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nepal-election-poll-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            
+            showToast('CSV exported successfully!', 'success');
+        }
+
+        function resetPoll() {
+            if (confirm('WARNING: This will delete ALL votes. Are you sure?')) {
+                if (confirm('Really sure? This action cannot be undone.')) {
+                    parties.forEach(p => votes[p.id] = 0);
+                    localStorage.removeItem('nepalPollVoted');
+                    localStorage.removeItem('nepalPollVotedParty');
+                    localStorage.removeItem('nepalPollTimestamp');
+                    
+                    updateResults();
+                    updateAdminStats();
+                    renderPartyCards();
+                    showToast('Poll has been reset', 'success');
+                    closeAdminModal();
+                }
+            }
+        }
+
+        // Auto-update admin dashboard if open
+        setInterval(() => {
+            if (!document.getElementById('adminDashboard').classList.contains('hidden')) {
+                updateAdminStats();
+            }
+        }, 3000);
+
+        // ==========================================
+        // SHARING & UTILITIES
+        // ==========================================
+
+        function shareOnFacebook() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent('I just voted in the Nepal Election Poll 2024! Cast your vote and see live results. #NepalElection2024');
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, '_blank', 'width=600,height=400');
+        }
+
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showToast('Link copied to clipboard!', 'success');
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const icon = toast.querySelector('i');
+            
+            toastMessage.innerText = message;
+            
+            if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle text-red-400 dark:text-red-600';
+            } else {
+                icon.className = 'fas fa-check-circle text-green-400 dark:text-green-600';
+            }
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            const range = end - start;
+            const minTimer = 50;
+            let stepTime = Math.abs(Math.floor(duration / range));
+            stepTime = Math.max(stepTime, minTimer);
+            
+            let startTime = new Date().getTime();
+            let endTime = startTime + duration;
+            let timer;
+            
+            function run() {
+                let now = new Date().getTime();
+                let remaining = Math.max((endTime - now) / duration, 0);
+                let value = Math.round(end - (remaining * range));
+                obj.innerHTML = value.toLocaleString();
+                if (value == end) {
+                    clearInterval(timer);
+                }
+            }
+            
+            timer = setInterval(run, stepTime);
+            run();
+        }
+
+        // Close modal on outside click
+        document.getElementById('adminModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('adminModal')) {
+                closeAdminModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAdminModal();
+            }
+        });
+    </script>
+</body>
+</html>
